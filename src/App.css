@@ -2418,3 +2418,592 @@
     transition: none;
   }
 }
+
+/* Digital invitations */
+.invitation-section { background: #0c0c0c; }
+.invitation-intro { display:grid; grid-template-columns:1.1fr .7fr; align-items:end; gap:8vw; margin:34px 0 48px; }
+.invitation-kicker { display:inline-flex; align-items:center; gap:8px; margin-bottom:20px; color:#c9a96e; font:10px 'DM Mono',monospace; letter-spacing:.14em; }
+.invitation-intro h2 { font-size:clamp(2.8rem,6vw,5.8rem); line-height:.96; letter-spacing:-.07em; }
+.invitation-intro h2 span { color:#a78b5c; font-family:Georgia,serif; font-weight:400; font-style:italic; }
+.invitation-intro > p { max-width:410px; color:#929292; font-size:14px; line-height:1.9; }
+.invitation-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
+.invitation-card { min-width:0; }
+.invitation-preview-wrap { position:relative; padding:18px; background:#171717; border:1px solid rgba(255,255,255,.08); }
+.invitation-preview { min-height:330px; padding:26px 14px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#f4e8cf; background:radial-gradient(circle at 50% 45%,rgba(190,157,102,.16),transparent 55%),#17130f; border:1px solid rgba(201,169,110,.55); outline:1px solid rgba(201,169,110,.18); outline-offset:-7px; }
+.invitation-preview-top,.invitation-preview-date,.invitation-preview-footer { font:8px 'DM Mono',monospace; letter-spacing:.15em; line-height:1.7; }
+.invitation-preview-ornament { margin:22px 0 12px; color:#c9a96e; font-size:25px; }
+.invitation-preview strong { font:italic clamp(1.65rem,2.3vw,2.3rem) Georgia,serif; font-weight:400; }
+.invitation-preview-title { margin-top:13px; color:#c9a96e; font:italic 13px Georgia,serif; }
+.invitation-preview-date { margin-top:28px; }
+.invitation-preview-footer { margin-top:30px; opacity:.65; font-size:7px; }
+.invitation-index { position:absolute; top:27px; right:27px; color:#c9a96e; font:10px 'DM Mono',monospace; }
+.invitation-birthday .invitation-preview { color:#603e4b; background:radial-gradient(circle at 50% 45%,#fff8f1,transparent 65%),#f0d9dc; border-color:#bd8998; }
+.invitation-birthday .invitation-preview-ornament,.invitation-birthday .invitation-preview-title { color:#a66d7d; }
+.invitation-graduation .invitation-preview { color:#e9edf1; background:linear-gradient(145deg,#142b40,#091725); border-color:#b99a60; }
+.invitation-graduation .invitation-preview-ornament,.invitation-graduation .invitation-preview-title { color:#d2b575; }
+.invitation-engagement .invitation-preview { color:#594b3d; background:linear-gradient(145deg,#f3e8d8,#d9c4ad); border-color:#a88b68; }
+.invitation-engagement .invitation-preview-ornament,.invitation-engagement .invitation-preview-title { color:#92734f; }
+.invitation-card-info { display:flex; justify-content:space-between; align-items:flex-end; gap:8px; padding:17px 2px; }
+.invitation-card-info span { color:#a78b5c; font:8px 'DM Mono',monospace; letter-spacing:.1em; }
+.invitation-card-info h3 { margin-top:6px; font-size:15px; }
+.invitation-card-info p { color:#777; font-size:9px; text-align:right; }
+.invitation-bottom { display:flex; justify-content:space-between; align-items:center; gap:20px; margin-top:22px; padding-top:22px; border-top:1px solid rgba(255,255,255,.1); }
+.invitation-bottom p,.invitation-bottom a { display:flex; align-items:center; gap:9px; color:#aaa; font-size:11px; }
+.invitation-bottom p svg { color:#c9a96e; }
+.invitation-bottom a { color:#e1c18b; }
+.invitation-bottom a:hover { color:#fff; }
+@media(max-width:900px) { .invitation-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .invitation-intro { grid-template-columns:1fr; gap:20px; } }
+@media(max-width:520px) { .invitation-grid { gap:10px; } .invitation-preview-wrap { padding:10px; } .invitation-preview { min-height:260px; padding:20px 8px; } .invitation-preview strong { font-size:1.45rem; } .invitation-preview-top,.invitation-preview-date { font-size:6px; } .invitation-card-info { display:block; } .invitation-card-info p { margin-top:7px; text-align:left; } .invitation-bottom { align-items:flex-start; flex-direction:column; } .invitation-bottom p { flex-wrap:wrap; } }
+
+/* ==========================================
+   BLESS DIGITAL LAB - DIGITAL INVITATIONS
+========================================== */
+
+.bdl-invitations-section {
+  padding: 90px 5%;
+  background: #0d0d0f;
+  color: #f8f4eb;
+  scroll-margin-top: 90px;
+}
+
+.bdl-invitations-heading {
+  max-width: 720px;
+  margin: 0 auto 35px;
+  text-align: center;
+}
+
+.bdl-invitations-kicker {
+  color: #d4af62;
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: 700;
+}
+
+.bdl-invitations-heading h2 {
+  margin: 15px 0;
+  font-family: Georgia, serif;
+  font-size: clamp(30px, 5vw, 48px);
+}
+
+.bdl-invitations-heading h2 span {
+  color: #d4af62;
+}
+
+.bdl-invitations-heading > p {
+  color: #b8b5ae;
+  line-height: 1.8;
+}
+
+.bdl-invitation-filters {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 35px 0;
+}
+
+.bdl-invitation-filters button {
+  padding: 10px 17px;
+  border: 1px solid #49443a;
+  border-radius: 30px;
+  background: transparent;
+  color: #e9e2d4;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.bdl-invitation-filters button:hover,
+.bdl-invitation-filters button.active {
+  background: #c7a45b;
+  border-color: #c7a45b;
+  color: #17130c;
+}
+
+.bdl-invitations-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.bdl-invite-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(212,175,98,.22);
+  border-radius: 15px;
+  background: #171719;
+}
+
+.bdl-invite-art {
+  min-height: 440px;
+  padding: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.bdl-invite-border {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 390px;
+  padding: 45px 22px 30px;
+  border: 1px solid currentColor;
+  outline: 1px solid currentColor;
+  outline-offset: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.bdl-invite-decoration {
+  font-size: 36px;
+  margin-bottom: 20px;
+}
+
+.bdl-invite-eyebrow {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.bdl-invite-border h3 {
+  font-family: Georgia, serif;
+  font-size: clamp(28px, 4vw, 43px);
+  line-height: 1.15;
+  font-weight: 400;
+  margin: 18px 0;
+}
+
+.bdl-invite-subtitle {
+  font-family: Georgia, serif;
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 280px;
+}
+
+.bdl-invite-divider {
+  width: 65%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 17px 0;
+}
+
+.bdl-invite-divider::before,
+.bdl-invite-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+}
+
+.bdl-invite-date {
+  font-size: 12px;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+
+.bdl-invite-time {
+  font-size: 15px;
+  margin-top: 5px;
+}
+
+.bdl-invite-venue {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 15px;
+  font-size: 13px;
+}
+
+.bdl-invite-venue span {
+  font-size: 12px;
+}
+
+.bdl-invite-footer {
+  margin-top: 24px;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 13px;
+}
+
+/* Wedding: ivory, floral and antique gold */
+.bdl-invite-card.wedding .bdl-invite-art,
+.bdl-invite-art.wedding {
+  color: #68451e;
+  background:
+    radial-gradient(ellipse at 5% 5%, #fff 0, transparent 30%),
+    radial-gradient(ellipse at 95% 95%, #e4c58f 0, transparent 35%),
+    linear-gradient(135deg, #fff9ed, #ead7b4, #fff8e9);
+}
+
+.bdl-invite-card.wedding .bdl-invite-border,
+.bdl-invite-art.wedding .bdl-invite-border {
+  border-color: #ad8848;
+  outline-color: #ad8848;
+}
+
+/* Birthday: celebratory rose and pink */
+.bdl-invite-card.birthday .bdl-invite-art,
+.bdl-invite-art.birthday {
+  color: #811e48;
+  background:
+    radial-gradient(circle at 10% 10%, #fff 0 3%, transparent 4%),
+    radial-gradient(circle at 90% 80%, #ffd5e4, transparent 35%),
+    linear-gradient(145deg, #ffe8ef, #f7b8cf, #fff0f4);
+}
+
+.bdl-invite-card.birthday .bdl-invite-border,
+.bdl-invite-art.birthday .bdl-invite-border {
+  border-radius: 22px;
+  border-color: #c65d84;
+  outline-color: #c65d84;
+}
+
+/* Graduation: navy and metallic gold */
+.bdl-invite-card.graduation .bdl-invite-art,
+.bdl-invite-art.graduation {
+  color: #f3d28a;
+  background:
+    radial-gradient(circle at 90% 10%, #25456b, transparent 35%),
+    linear-gradient(145deg, #07182f, #102b50, #050d1b);
+}
+
+.bdl-invite-card.graduation .bdl-invite-border,
+.bdl-invite-art.graduation .bdl-invite-border {
+  border-color: #c79a43;
+  outline-color: #c79a43;
+}
+
+/* Engagement: champagne and rose gold */
+.bdl-invite-card.engagement .bdl-invite-art,
+.bdl-invite-art.engagement {
+  color: #75402f;
+  background:
+    radial-gradient(ellipse at 5% 95%, #f4c3a9, transparent 35%),
+    radial-gradient(ellipse at 95% 5%, #fff, transparent 35%),
+    linear-gradient(145deg, #fff0dc, #f4d5c2, #fff7e9);
+}
+
+.bdl-invite-card.engagement .bdl-invite-border,
+.bdl-invite-art.engagement .bdl-invite-border {
+  border-color: #b77c5a;
+  outline-color: #b77c5a;
+}
+
+.bdl-invite-card-info {
+  padding: 22px;
+}
+
+.bdl-invite-category {
+  color: #d4af62;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.bdl-invite-card-info h4 {
+  font-size: 18px;
+  margin: 9px 0;
+}
+
+.bdl-invite-card-info p {
+  color: #aaa49a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.bdl-invite-request,
+.bdl-invitations-bottom a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 17px;
+  color: #d4af62;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.bdl-invite-request:hover,
+.bdl-invitations-bottom a:hover {
+  color: #f5d99c;
+}
+
+.bdl-invitations-bottom {
+  text-align: center;
+  margin-top: 45px;
+}
+
+.bdl-invitations-bottom p {
+  color: #b8b5ae;
+}
+
+@media (max-width: 700px) {
+  .bdl-invitations-section {
+    padding: 65px 16px;
+  }
+
+  .bdl-invitations-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .bdl-invite-art {
+    min-height: 410px;
+    padding: 20px;
+  }
+
+  .bdl-invite-border {
+    min-height: 365px;
+    padding: 35px 17px 25px;
+  }
+
+  .bdl-invite-border h3 {
+    font-size: 34px;
+  }
+
+  .bdl-invitation-filters {
+    gap: 8px;
+  }
+
+  .bdl-invitation-filters button {
+    padding: 9px 13px;
+    font-size: 12px;
+  }
+}
+
+/* Invitation Studio editor */
+.bdl-invite-card .bdl-invite-art {
+  width: 100%;
+}
+
+.bdl-studio-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  padding: 20px;
+  background: rgba(0,0,0,.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  backdrop-filter: blur(7px);
+}
+
+.bdl-studio-modal {
+  width: min(100%, 1050px);
+  max-height: 92vh;
+  overflow-y: auto;
+  border: 1px solid rgba(212,175,98,.35);
+  border-radius: 18px;
+  background: #151517;
+  color: #f8f4eb;
+  padding: 25px;
+  box-shadow: 0 25px 90px rgba(0,0,0,.5);
+}
+
+.bdl-studio-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.bdl-studio-header h2 {
+  margin: 8px 0 0;
+  font-family: Georgia, serif;
+}
+
+.bdl-studio-close {
+  width: 42px;
+  height: 42px;
+  border: 1px solid #55504a;
+  border-radius: 50%;
+  background: transparent;
+  color: white;
+  font-size: 27px;
+  cursor: pointer;
+}
+
+.bdl-studio-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 30px;
+  align-items: start;
+}
+
+.bdl-studio-preview {
+  position: sticky;
+  top: 0;
+}
+
+.bdl-studio-preview > p {
+  color: #aaa49a;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 15px;
+}
+
+.bdl-studio-preview .bdl-invite-art {
+  min-height: 480px;
+  padding: 22px;
+  border-radius: 12px;
+}
+
+.bdl-studio-preview .bdl-invite-border {
+  min-height: 420px;
+}
+
+.bdl-studio-form {
+  display: grid;
+  gap: 14px;
+}
+
+.bdl-studio-form label {
+  display: grid;
+  gap: 7px;
+  color: #d9d1c3;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bdl-studio-form input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 12px 13px;
+  border: 1px solid #49443e;
+  border-radius: 8px;
+  background: #202023;
+  color: #fff;
+  font: inherit;
+  font-weight: 400;
+}
+
+.bdl-studio-form input:focus {
+  outline: 1px solid #d4af62;
+  border-color: #d4af62;
+}
+
+.bdl-studio-submit {
+  padding: 15px;
+  border: 0;
+  border-radius: 8px;
+  background: #c7a45b;
+  color: #17130c;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.bdl-studio-submit:hover {
+  background: #e0c17c;
+}
+
+.bdl-studio-note {
+  color: #aaa49a;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.bdl-quote-invitation {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  margin: 15px 0;
+  border: 1px solid rgba(212,175,98,.4);
+  border-radius: 8px;
+  color: #e6d4ad;
+  font-size: 13px;
+}
+
+.bdl-quote-invitation button {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #d4af62;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  .bdl-studio-overlay {
+    padding: 8px;
+    align-items: flex-start;
+  }
+
+  .bdl-studio-modal {
+    max-height: 96vh;
+    padding: 16px;
+    margin: auto 0;
+  }
+
+  .bdl-studio-layout {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .bdl-studio-preview {
+    position: static;
+  }
+
+  .bdl-studio-preview .bdl-invite-art {
+    min-height: 390px;
+  }
+
+  .bdl-studio-preview .bdl-invite-border {
+    min-height: 350px;
+  }
+}
+
+
+/* Invitation Studio export controls */
+.bdl-studio-export-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.bdl-studio-export-actions button {
+  min-height: 46px;
+  padding: 11px 12px;
+  border: 1px solid rgba(212,175,98,.55);
+  border-radius: 9px;
+  background: rgba(212,175,98,.10);
+  color: #e6c477;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s ease, opacity .2s ease;
+}
+
+.bdl-studio-export-actions button:hover:not(:disabled) {
+  background: rgba(212,175,98,.22);
+}
+
+.bdl-studio-export-actions button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+.bdl-studio-export-error {
+  color: #ff8d8d;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 9px;
+}
+
+@media (max-width: 420px) {
+  .bdl-studio-export-actions {
+    grid-template-columns: 1fr;
+  }
+}
