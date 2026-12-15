@@ -6,6 +6,7 @@ import Services from './components/Services'
 import Projects from './components/Projects'
 import Skills from './components/Skills'
 import DesignGallery from './components/DesignGallery'
+import InvitationGallery from './components/InvitationGallery'
 import QuoteEstimator from './components/QuoteEstimator'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
@@ -87,6 +88,7 @@ function App() {
         <Projects />
         <Skills />
         <DesignGallery />
+        <InvitationGallery />
         <QuoteEstimator />
         <Contact />
       </main>

@@ -4,6 +4,7 @@ import {
   Smartphone,
   Palette,
   Globe,
+  Mail,
 } from 'lucide-react'
 
 const services = [
@@ -30,6 +31,13 @@ const services = [
   },
   {
     number: '04',
+    icon: Mail,
+    title: 'Digital Invitations',
+    description:
+      'Personalised static and animated invitations for weddings, birthdays, graduations and special events.',
+  },
+  {
+    number: '05',
     icon: Code2,
     title: 'Digital Solutions',
     description:

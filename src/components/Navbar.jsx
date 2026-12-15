@@ -6,6 +6,7 @@ const links = [
   { label: 'Services', href: '#services' },
   { label: 'Work', href: '#work' },
   { label: 'Design', href: '#design' },
+  { label: 'Invitations', href: '#invitations' },
 ]
 
 function Navbar() {

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Check,
   Clock3,
@@ -15,6 +15,27 @@ function formatMWK(amount) {
 function QuoteEstimator() {
   const [selected, setSelected] = useState([])
   const [express, setExpress] = useState(false)
+  const [invitationRequest, setInvitationRequest] = useState(null)
+
+  useEffect(() => {
+    const handleInvitationRequest = (event) => {
+      const details = event.detail
+      if (!details) return
+
+      setInvitationRequest(details)
+      setSelected(current =>
+        current.includes('static-invitation')
+          ? current
+          : [...current, 'static-invitation']
+      )
+    }
+
+    window.addEventListener('bdl:invitation-request', handleInvitationRequest)
+    return () => window.removeEventListener(
+      'bdl:invitation-request',
+      handleInvitationRequest
+    )
+  }, [])
 
   const total = useMemo(() => {
     const servicesTotal = selected.reduce((sum, id) => {
@@ -36,7 +57,7 @@ function QuoteEstimator() {
   const createWhatsAppMessage = () => {
     const selectedServices = services
       .filter((service) => selected.includes(service.id))
-      .map((service) => `• ${service.name} — MWK ${formatMWK(service.price)}`)
+      .map((service) => `• ${service.name} — ${service.customQuote ? 'Custom quotation required' : `MWK ${formatMWK(service.price)}`}`)
       .join('\n')
 
     const expressLine = express
@@ -51,6 +72,19 @@ function QuoteEstimator() {
       'Selected services:',
       selectedServices || '• No service selected yet',
       expressLine,
+      ...(invitationRequest ? [
+        '',
+        'CUSTOM INVITATION DETAILS:',
+        `Design: ${invitationRequest.designName}`,
+        `Category: ${invitationRequest.category}`,
+        `Names / Event: ${invitationRequest.title}`,
+        `Message: ${invitationRequest.subtitle}`,
+        `Date: ${invitationRequest.date}`,
+        `Time: ${invitationRequest.time}`,
+        `Venue: ${invitationRequest.venue}`,
+        `Location: ${invitationRequest.location}`,
+        `Closing message: ${invitationRequest.footer}`,
+      ] : []),
       '',
       `Estimated total: MWK ${formatMWK(total)}`,
       '',
@@ -110,7 +144,7 @@ function QuoteEstimator() {
                   </span>
 
                   <span className="option-price">
-                    MWK {formatMWK(service.price)}
+                    {service.customQuote ? 'Custom quote' : `MWK ${formatMWK(service.price)}`}
                   </span>
                 </button>
               )
@@ -146,6 +180,16 @@ function QuoteEstimator() {
             <small>MWK</small>
             <strong>{formatMWK(total)}</strong>
           </div>
+
+          {invitationRequest && (
+            <div className="bdl-quote-invitation">
+              <strong>Invitation selected</strong>
+              <span>{invitationRequest.designName}</span>
+              <button type="button" onClick={() => setInvitationRequest(null)}>
+                Clear invitation
+              </button>
+            </div>
+          )}
 
           <div className="summary-line" />
 

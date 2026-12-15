@@ -24,6 +24,20 @@ export const services = [
     price: 350000,
   },
   {
+    id: 'static-invitation',
+    name: 'Static Digital Invitation',
+    description: 'Custom invitation artwork for your event — final quote after discussing requirements',
+    price: 0,
+    customQuote: true,
+  },
+  {
+    id: 'animated-invitation',
+    name: 'Animated Video Invitation',
+    description: 'A personalised animated invitation — final quote after discussing requirements',
+    price: 0,
+    customQuote: true,
+  },
+  {
     id: 'mobile',
     name: 'Mobile Application',
     description: 'Android/mobile application development',
