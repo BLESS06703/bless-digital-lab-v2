@@ -37,3 +37,11 @@ firestore-debug.log
 *.key
 serviceAccount*.json
 firebase-adminsdk*.json
+
+# Python maintenance artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local backup files
+*.backup_*
