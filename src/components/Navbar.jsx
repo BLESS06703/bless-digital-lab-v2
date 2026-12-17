@@ -17,9 +17,13 @@ function Navbar() {
   return (
     <header className="navbar">
       <a className="brand" href="#" onClick={closeMenu}>
-        <span className="brand-mark">B</span>
+        <img
+          className="brand-mark"
+          src="/images/brand/bdl-emblem-transparent.png"
+          alt="Bless Digital Lab emblem"
+        />
         <span className="brand-name">
-          BLESS<span>DIGITAL</span>
+          BLESS<span>DIGITAL LAB</span>
         </span>
       </a>
 

@@ -1,0 +1,22 @@
+{
+  "name": "Bless Digital Lab",
+  "short_name": "Bless Lab",
+  "description": "Web Development, Graphic Design and Digital Invitations.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#071d2b",
+  "theme_color": "#071d2b",
+  "icons": [
+    {
+      "src": "/images/brand/bdl-pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/brand/bdl-pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

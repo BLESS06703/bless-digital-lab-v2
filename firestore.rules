@@ -1,0 +1,347 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // AUTHENTICATION
+    function isOwner(uid) {
+      return request.auth != null
+        && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'blessingskaunda36@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function reservationPath(email) {
+      return /databases/$(database)/documents/emailReservations/$(email);
+    }
+
+    function profilePath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    // AUDIT VALIDATION
+    function auditMatches(uid, auditId, action) {
+      let audit = getAfter(
+        /databases/$(database)/documents/archiveAuditLogs/$(auditId)
+      ).data;
+
+      let profile = getAfter(
+        /databases/$(database)/documents/users/$(uid)
+      ).data;
+
+      return uid != request.auth.uid
+        && audit.targetUid == uid
+        && audit.targetEmail == profile.email
+        && audit.action == action
+        && audit.performedBy == request.auth.token.email
+        && audit.createdAt == request.time
+        && (
+          action != 'Archived'
+          || audit.reason == profile.archiveReason
+        );
+    }
+
+    // USER PROFILES
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      // New profiles require a verified email and a matching
+      // reservation created in the same atomic batch.
+      allow create: if isOwner(uid)
+        && request.auth.token.email_verified == true
+        && request.resource.data.keys().hasOnly([
+          'displayName',
+          'email',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'displayName',
+          'email',
+          'createdAt'
+        ])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 100
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time
+        && existsAfter(reservationPath(request.auth.token.email))
+        && getAfter(reservationPath(request.auth.token.email)).data.uid == uid
+        && getAfter(reservationPath(request.auth.token.email)).data.email
+          == request.auth.token.email
+        && getAfter(reservationPath(request.auth.token.email)).data.createdAt
+          == request.time;
+
+      allow update: if isAdmin()
+        && (
+          // ACCOUNT ACTIVATION AND SUSPENSION
+          (
+            uid != request.auth.uid
+            && request.resource.data.diff(resource.data)
+              .affectedKeys()
+              .hasOnly(['accountStatus', 'statusUpdatedAt'])
+            && request.resource.data.accountStatus in [
+              'Active', 'Suspended'
+            ]
+            && resource.data.get('accountStatus', 'Active')
+              in ['Active', 'Suspended']
+            && request.resource.data.statusUpdatedAt == request.time
+          )
+
+          ||
+
+          // ARCHIVE CLIENT
+          (
+            uid != request.auth.uid
+            && resource.data.get('accountStatus', 'Active') == 'Active'
+            && request.resource.data.accountStatus == 'Archived'
+            && request.resource.data.diff(resource.data)
+              .affectedKeys()
+              .hasOnly([
+                'accountStatus',
+                'statusUpdatedAt',
+                'archivedAt',
+                'archivedBy',
+                'archiveReason',
+                'restoredAt',
+                'lastArchiveAuditId'
+              ])
+            && request.resource.data.statusUpdatedAt == request.time
+            && request.resource.data.archivedAt == request.time
+            && request.resource.data.archivedBy == request.auth.token.email
+            && request.resource.data.archiveReason is string
+            && request.resource.data.archiveReason.size() <= 500
+            && request.resource.data.restoredAt == null
+            && request.resource.data.lastArchiveAuditId is string
+            && auditMatches(
+              uid,
+              request.resource.data.lastArchiveAuditId,
+              'Archived'
+            )
+          )
+
+          ||
+
+          // RESTORE CLIENT
+          (
+            uid != request.auth.uid
+            && resource.data.accountStatus == 'Archived'
+            && request.resource.data.accountStatus == 'Active'
+            && request.resource.data.diff(resource.data)
+              .affectedKeys()
+              .hasOnly([
+                'accountStatus',
+                'statusUpdatedAt',
+                'archivedAt',
+                'archivedBy',
+                'archiveReason',
+                'restoredAt',
+                'lastArchiveAuditId'
+              ])
+            && request.resource.data.statusUpdatedAt == request.time
+            && request.resource.data.archivedAt == null
+            && request.resource.data.archivedBy == null
+            && request.resource.data.archiveReason == null
+            && request.resource.data.restoredAt == request.time
+            && request.resource.data.lastArchiveAuditId is string
+            && auditMatches(
+              uid,
+              request.resource.data.lastArchiveAuditId,
+              'Restored'
+            )
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // PERMANENT EMAIL RESERVATIONS
+    match /emailReservations/{email} {
+      // A verified user may check only their own email reservation.
+      // Admins may inspect reservations.
+      allow get: if isAdmin()
+        || (
+          request.auth != null
+          && request.auth.token.email_verified == true
+          && request.auth.token.email == email
+        );
+
+      allow list: if isAdmin();
+
+      // Reservation must match the verified Auth identity and
+      // an existing or simultaneously-created profile.
+      allow create: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == email
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'email',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'uid',
+          'email',
+          'createdAt'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == email
+        && request.resource.data.createdAt == request.time
+        && existsAfter(profilePath(request.auth.uid))
+        && getAfter(profilePath(request.auth.uid)).data.email == email;
+
+      // Permanent reservations cannot be transferred or removed
+      // through the client application.
+      allow update, delete: if false;
+    }
+
+    // IMMUTABLE ARCHIVE AUDIT LOGS
+    match /archiveAuditLogs/{auditId} {
+      allow read: if isAdmin();
+
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'targetUid',
+          'targetEmail',
+          'action',
+          'reason',
+          'performedBy',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'targetUid',
+          'targetEmail',
+          'action',
+          'reason',
+          'performedBy',
+          'createdAt'
+        ])
+        && request.resource.data.targetUid is string
+        && request.resource.data.targetUid != request.auth.uid
+        && request.resource.data.targetEmail is string
+        && request.resource.data.action in ['Archived', 'Restored']
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() <= 500
+        && request.resource.data.performedBy == request.auth.token.email
+        && request.resource.data.createdAt == request.time
+        && (
+          // ARCHIVE AUDIT
+          (
+            request.resource.data.action == 'Archived'
+            && getAfter(
+              /databases/$(database)/documents/users/$(request.resource.data.targetUid)
+            ).data.accountStatus == 'Archived'
+            && getAfter(
+              /databases/$(database)/documents/users/$(request.resource.data.targetUid)
+            ).data.lastArchiveAuditId == auditId
+            && getAfter(
+              /databases/$(database)/documents/users/$(request.resource.data.targetUid)
+            ).data.archivedAt == request.time
+            && getAfter(
+              /databases/$(database)/documents/users/$(request.resource.data.targetUid)
+            ).data.email == request.resource.data.targetEmail
+            && getAfter(
+              /databases/$(database)/documents/users/$(request.resource.data.targetUid)
+            ).data.archiveReason == request.resource.data.reason
+          )
+
+          ||
+
+          // RESTORE AUDIT
+          (
+            request.resource.data.action == 'Restored'
+            && getAfter(
+              /databases/$(database)/documents/users/$(request.resource.data.targetUid)
+            ).data.accountStatus == 'Active'
+            && getAfter(
+              /databases/$(database)/documents/users/$(request.resource.data.targetUid)
+            ).data.lastArchiveAuditId == auditId
+            && getAfter(
+              /databases/$(database)/documents/users/$(request.resource.data.targetUid)
+            ).data.restoredAt == request.time
+            && getAfter(
+              /databases/$(database)/documents/users/$(request.resource.data.targetUid)
+            ).data.email == request.resource.data.targetEmail
+          )
+        );
+
+      allow update, delete: if false;
+    }
+
+    // QUOTE REQUESTS
+    match /users/{uid}/quoteRequests/{requestId} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      allow create: if isOwner(uid)
+        && request.auth.token.email_verified == true
+        && exists(reservationPath(request.auth.token.email))
+        && get(reservationPath(request.auth.token.email)).data.uid == uid
+        && get(reservationPath(request.auth.token.email)).data.email
+          == request.auth.token.email
+        && request.resource.data.keys().hasOnly([
+          'service',
+          'budget',
+          'details',
+          'deadline',
+          'status',
+          'clientName',
+          'clientEmail',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'service',
+          'budget',
+          'details',
+          'status',
+          'clientEmail',
+          'createdAt'
+        ])
+        && request.resource.data.status == 'Pending review'
+        && request.resource.data.clientEmail == request.auth.token.email
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isAdmin()
+        && resource.data.status == 'Pending review'
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['status', 'quoteIssuedAt'])
+        && request.resource.data.status == 'Quote issued'
+        && request.resource.data.quoteIssuedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    // COLLECTION GROUP QUERY
+    match /{path=**}/quoteRequests/{requestId} {
+      allow read: if isAdmin();
+    }
+
+    // QUOTES
+    match /users/{uid}/quotes/{quoteId} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      allow create, delete: if isAdmin();
+
+      allow update: if isAdmin()
+        || (
+          isOwner(uid)
+          && resource.data.status == 'Sent'
+          && resource.data.validUntil is timestamp
+          && resource.data.validUntil > request.time
+          && request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly(['status', 'respondedAt'])
+          && request.resource.data.status in ['Accepted', 'Declined']
+          && request.resource.data.respondedAt == request.time
+        );
+    }
+
+    // FALLBACK
+    match /users/{uid}/{document=**} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if false;
+    }
+  }
+}

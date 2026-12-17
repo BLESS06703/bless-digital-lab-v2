@@ -596,3 +596,40 @@
     height: 36px;
   }
 }
+
+
+.client-verification-panel {
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.client-verification-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.client-verification-copy p {
+  margin: 5px 0 12px;
+}
+
+.client-verification-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.client-verification-actions button {
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.client-verification-actions button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}

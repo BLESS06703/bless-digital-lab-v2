@@ -9,12 +9,8 @@ import {
   signOut,
   reload,
 } from 'firebase/auth'
-import { auth, db } from '../lib/firebase'
-import {
-  doc,
-  serverTimestamp,
-  setDoc,
-} from 'firebase/firestore'
+import { auth } from '../lib/firebase'
+import { reserveVerifiedEmail } from '../lib/emailReservations'
 import {
   LockKeyhole,
   Mail,
@@ -131,13 +127,6 @@ export default function ClientAuth() {
           displayName: name.trim(),
         })
 
-        // Create the client's Firestore profile.
-        await setDoc(doc(db, 'users', credential.user.uid), {
-          displayName: name.trim(),
-          email: credential.user.email || cleanEmail,
-          createdAt: serverTimestamp(),
-        })
-
         await sendEmailVerification(credential.user)
         setUser(credential.user)
         navigate('/account')
@@ -148,6 +137,10 @@ export default function ClientAuth() {
           cleanEmail,
           password,
         )
+
+        if (credential.user.emailVerified) {
+          await reserveVerifiedEmail(credential.user)
+        }
 
         setUser(credential.user)
         navigate('/account')
@@ -197,7 +190,9 @@ export default function ClientAuth() {
       setUser(auth.currentUser)
 
       if (auth.currentUser.emailVerified) {
-        setNotice('Email verified successfully.')
+        await reserveVerifiedEmail(auth.currentUser)
+        setUser(auth.currentUser)
+        setNotice('Email verified and your account is now secured.')
       } else {
         setNotice('Your email is not verified yet. Open the link in your inbox, then try again.')
       }

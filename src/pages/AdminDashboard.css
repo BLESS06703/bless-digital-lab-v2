@@ -2011,3 +2011,493 @@
 .admin-client-account-security-note {
   margin-bottom: 0;
 }
+
+
+/* =========================================================
+   PREMIUM ADMIN WORKSPACE — PHASE 1
+   ========================================================= */
+
+.admin-shell {
+  --admin-gold: #d6b36a;
+  --admin-gold-bright: #f0d79a;
+  --admin-sidebar: #101116;
+  --admin-border: rgba(214, 179, 106, .17);
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(164, 125, 54, .075), transparent 38%),
+    #0b0c10;
+}
+
+.admin-topbar {
+  position: relative;
+  z-index: 30;
+  min-height: 78px;
+  padding-inline: clamp(16px, 3vw, 42px);
+  border-bottom-color: var(--admin-border);
+  background: rgba(15, 16, 21, .96);
+  backdrop-filter: blur(16px);
+}
+
+.admin-brand-icon {
+  background: linear-gradient(145deg, #e8d19a, #98733b);
+  color: #17130b;
+  box-shadow: 0 5px 22px rgba(214, 179, 106, .15);
+}
+
+.admin-brand small {
+  color: var(--admin-gold);
+}
+
+.admin-menu-toggle {
+  display: none;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--admin-border);
+  border-radius: 11px;
+  background: #191a20;
+  color: var(--admin-gold-bright);
+  cursor: pointer;
+}
+
+.admin-workspace-layout {
+  min-height: calc(100vh - 78px);
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  align-items: start;
+}
+
+.admin-sidebar {
+  position: sticky;
+  top: 0;
+  min-height: calc(100vh - 78px);
+  padding: 27px 15px 20px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--admin-border);
+  background: linear-gradient(180deg, #111217, #0d0e13);
+}
+
+.admin-sidebar-heading {
+  padding: 0 12px 17px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #85818a;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+
+.admin-sidebar-indicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--admin-gold);
+  box-shadow: 0 0 12px rgba(214, 179, 106, .65);
+}
+
+.admin-nav {
+  display: grid;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.admin-nav button {
+  min-height: 47px;
+  width: 100%;
+  justify-content: flex-start;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #a7a5ad;
+  font-size: 12px;
+  font-weight: 650;
+  text-align: left;
+}
+
+.admin-nav button:hover {
+  border-color: rgba(214, 179, 106, .12);
+  background: rgba(255, 255, 255, .035);
+  color: #f5e8ca;
+}
+
+.admin-nav button.is-active {
+  border-color: rgba(214, 179, 106, .25);
+  background: linear-gradient(100deg, rgba(214, 179, 106, .17), rgba(214, 179, 106, .045));
+  color: var(--admin-gold-bright);
+  box-shadow: inset 3px 0 0 var(--admin-gold);
+}
+
+.admin-nav button.is-active svg {
+  color: var(--admin-gold);
+}
+
+.admin-sidebar-footer {
+  margin-top: auto;
+  padding: 16px 10px 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--admin-border);
+  color: #88858d;
+  font-size: 10px;
+}
+
+.admin-sidebar-footer svg {
+  color: var(--admin-gold);
+}
+
+.admin-main {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  padding: 35px clamp(18px, 3vw, 46px) 60px;
+}
+
+.admin-eyebrow {
+  color: var(--admin-gold);
+}
+
+.admin-refresh {
+  border-color: var(--admin-border);
+}
+
+.admin-refresh:hover {
+  border-color: var(--admin-gold);
+  color: var(--admin-gold-bright);
+}
+
+.admin-sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .admin-topbar {
+    min-height: 68px;
+    padding: 10px 14px;
+    gap: 11px;
+  }
+
+  .admin-menu-toggle {
+    display: inline-flex;
+  }
+
+  .admin-brand {
+    flex: 1;
+  }
+
+  .admin-brand-icon {
+    width: 37px;
+    height: 37px;
+  }
+
+  .admin-user {
+    gap: 9px;
+  }
+
+  .admin-user-details {
+    display: none;
+  }
+
+  .admin-logout {
+    width: 39px;
+    height: 39px;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .admin-workspace-layout {
+    min-height: calc(100vh - 68px);
+    display: block;
+  }
+
+  .admin-sidebar {
+    position: fixed;
+    z-index: 51;
+    top: 68px;
+    bottom: 0;
+    left: 0;
+    width: min(290px, 84vw);
+    min-height: 0;
+    padding: 25px 15px;
+    transform: translateX(-105%);
+    transition: transform .24s ease;
+    box-shadow: 18px 0 50px rgba(0, 0, 0, .38);
+  }
+
+  .admin-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .admin-sidebar-backdrop.is-visible {
+    position: fixed;
+    z-index: 50;
+    inset: 68px 0 0;
+    display: block;
+    width: 100%;
+    border: 0;
+    background: rgba(0, 0, 0, .62);
+    backdrop-filter: blur(2px);
+  }
+
+  .admin-main {
+    padding: 27px 16px 45px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar {
+    transition: none;
+  }
+}
+
+
+
+/* PREMIUM MOBILE DRAWER OVERRIDE 2026 */
+/* Desktop (>= 761px): sidebar is a static column, toggle is hidden. */
+.admin-menu-toggle {
+  display: none;
+}
+
+.admin-workspace-layout {
+  display: grid !important;
+  grid-template-columns: 248px minmax(0, 1fr) !important;
+  align-items: start !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.admin-sidebar {
+  position: sticky !important;
+  top: 16px !important;
+  align-self: start !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  transform: none !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  z-index: 10 !important;
+}
+
+.admin-sidebar-backdrop {
+  display: none !important;
+}
+
+.admin-main {
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+/* Mobile (<= 760px): sidebar becomes an off-canvas drawer. */
+@media (max-width: 760px) {
+  .admin-topbar {
+    position: relative !important;
+    z-index: 1002 !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+  }
+
+  .admin-menu-toggle {
+    display: inline-flex !important;
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: relative !important;
+    z-index: 1004 !important;
+    order: 10 !important;
+    border: 1px solid rgba(214, 179, 106, 0.35) !important;
+    border-radius: 13px !important;
+    background: #171820 !important;
+    color: #e4c783 !important;
+    cursor: pointer !important;
+  }
+
+  .admin-workspace-layout {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .admin-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: min(82vw, 320px) !important;
+    max-width: 320px !important;
+    height: 100vh !important;   /* fallback for older browsers */
+    height: 100dvh !important;  /* modern viewport unit */
+    max-height: 100dvh !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    padding: 104px 16px 24px !important;
+    background: #111219 !important;
+    border-right: 1px solid rgba(214, 179, 106, 0.25) !important;
+    box-shadow: 18px 0 55px rgba(0, 0, 0, 0.48) !important;
+    transform: translateX(-110%) !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition:
+      transform 260ms ease,
+      opacity 220ms ease,
+      visibility 260ms ease !important;
+    z-index: 1001 !important;
+  }
+
+  .admin-sidebar.is-open {
+    transform: translateX(0) !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+
+  .admin-sidebar .admin-nav {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 10px !important;
+  }
+
+  .admin-sidebar .admin-nav button {
+    width: 100% !important;
+    justify-content: flex-start !important;
+  }
+
+  .admin-sidebar-backdrop {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    background: rgba(0, 0, 0, 0.66) !important;
+    backdrop-filter: blur(3px) !important;
+    -webkit-backdrop-filter: blur(3px) !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transition: opacity 220ms ease, visibility 220ms ease !important;
+    z-index: 1000 !important;
+  }
+
+  .admin-sidebar-backdrop.is-visible {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+
+  .admin-main {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+}
+
+/* Respect users who prefer reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar,
+  .admin-sidebar-backdrop {
+    transition: none !important;
+  }
+}
+
+
+/* PREMIUM MOBILE HEADER REFINEMENT 2026 */
+@media (max-width: 760px) {
+  .admin-topbar {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 12px 16px !important;
+    position: relative !important;
+    z-index: 1002 !important;
+  }
+
+  /* 1. Hamburger on the far left */
+  .admin-menu-toggle {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    order: -1 !important; /* Forces it to the very beginning */
+    margin-right: 4px !important;
+    flex: 0 0 44px !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: relative !important;
+    z-index: 1004 !important;
+    border: 1px solid rgba(214, 179, 106, 0.35) !important;
+    border-radius: 13px !important;
+    background: #171820 !important;
+    color: #e4c783 !important;
+    cursor: pointer !important;
+  }
+
+  /* 2. Brand Area */
+  .admin-brand {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+
+  .admin-brand-text {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  .admin-brand-text strong {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    font-size: 0.95rem !important;
+  }
+
+  /* 3. Action Buttons (Bell, Logout) */
+  .admin-topbar-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex: 0 0 auto !important;
+  }
+
+  /* Hide the "BK" initials on mobile to save space */
+  .admin-initials {
+    display: none !important;
+  }
+
+  /* Uniform touch targets for actions */
+  .admin-topbar-actions button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 10px !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid rgba(214, 179, 106, 0.2) !important;
+    color: #e4c783 !important;
+    cursor: pointer !important;
+  }
+
+  .admin-logo {
+    width: 36px !important;
+    height: 36px !important;
+  }
+}

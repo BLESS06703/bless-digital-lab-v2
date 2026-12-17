@@ -2,13 +2,14 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   addDoc, collection, doc, onSnapshot, serverTimestamp, updateDoc,
 } from 'firebase/firestore'
-import { onAuthStateChanged, signOut } from 'firebase/auth'
+import { onAuthStateChanged, signOut, sendEmailVerification, reload } from 'firebase/auth'
 import {
   Activity, ArrowUpRight, BriefcaseBusiness, CheckCircle2,
   CircleDollarSign, FileText, LayoutDashboard, LogOut,
   Menu, Plus, RefreshCw, ShieldCheck, Wallet, X,
 } from 'lucide-react'
 import { auth, db } from '../lib/firebase'
+import { reserveVerifiedEmail } from '../lib/emailReservations'
 import NotificationCenter from '../components/NotificationCenter'
 import './ClientDashboard.css'
 
@@ -90,6 +91,8 @@ export default function ClientDashboard() {
   const [submitting, setSubmitting] = useState(false)
   const [notice, setNotice] = useState('')
   const [respondingQuoteId, setRespondingQuoteId] = useState('')
+  const [verificationBusy, setVerificationBusy] = useState(false)
+
   const [form, setForm] = useState({
     service: 'Website development',
     budget: '',
@@ -107,6 +110,15 @@ export default function ClientDashboard() {
       }
     })
   }, [])
+
+  useEffect(() => {
+    if (!user?.emailVerified) return
+
+    reserveVerifiedEmail(user).catch(err => {
+      console.error('Email reservation error:', err)
+      setError(err.message || 'Your email reservation could not be confirmed.')
+    })
+  }, [user])
 
   useEffect(() => {
     if (!user) return
@@ -143,6 +155,46 @@ export default function ClientDashboard() {
 
     return () => unsubscribers.forEach(unsubscribe => unsubscribe())
   }, [user])
+
+  const resendVerification = async () => {
+    setError('')
+    setNotice('')
+    setVerificationBusy(true)
+
+    try {
+      if (!auth.currentUser) throw new Error('Please sign in again.')
+      await sendEmailVerification(auth.currentUser)
+      setNotice('A new verification email has been sent.')
+    } catch (err) {
+      setError(err.message || 'Could not send the verification email.')
+    } finally {
+      setVerificationBusy(false)
+    }
+  }
+
+  const checkVerification = async () => {
+    setError('')
+    setNotice('')
+    setVerificationBusy(true)
+
+    try {
+      if (!auth.currentUser) throw new Error('Please sign in again.')
+
+      await reload(auth.currentUser)
+
+      if (!auth.currentUser.emailVerified) {
+        throw new Error('Your email is not verified yet. Open the verification link and try again.')
+      }
+
+      await reserveVerifiedEmail(auth.currentUser)
+      setUser(auth.currentUser)
+      setNotice('Email verified. Your account reservation is secured.')
+    } catch (err) {
+      setError(err.message || 'Could not confirm your email verification.')
+    } finally {
+      setVerificationBusy(false)
+    }
+  }
 
   const notificationItems = useMemo(() => [
     ...quotes.map(item => ({
@@ -234,6 +286,14 @@ export default function ClientDashboard() {
     setNotice('')
 
     try {
+      const activeUser = auth.currentUser
+
+      if (!activeUser || activeUser.uid !== user.uid) {
+        throw new Error('Your session has expired. Please sign in again.')
+      }
+
+      await reserveVerifiedEmail(activeUser)
+
       await addDoc(
         collection(db, 'users', user.uid, 'quoteRequests'),
         {
@@ -426,9 +486,20 @@ export default function ClientDashboard() {
           {error && <div className="client-alert error">{error}</div>}
           {notice && <div className="client-alert success"><CheckCircle2 size={18} />{notice}</div>}
 
-          {!user.emailVerified && <div className="client-alert warning">
+          {!user.emailVerified && <div className="client-alert warning client-verification-panel">
             <ShieldCheck size={19} />
-            Your email is not verified yet. Verify it before sharing sensitive account information.
+            <div className="client-verification-copy">
+              <strong>Email verification required</strong>
+              <p>Verify your email to secure your account and reserve this address permanently.</p>
+              <div className="client-verification-actions">
+                <button type="button" disabled={verificationBusy} onClick={resendVerification}>
+                  {verificationBusy ? 'Please wait…' : 'Resend verification email'}
+                </button>
+                <button type="button" disabled={verificationBusy} onClick={checkVerification}>
+                  Check verification
+                </button>
+              </div>
+            </div>
           </div>}
 
           {loading && <div className="client-loading"><RefreshCw className="spin" /> Syncing portal data…</div>}

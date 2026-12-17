@@ -23,6 +23,8 @@ import {
   RefreshCw,
   ShieldCheck,
   UserRound,
+  Menu,
+  X,
   Users,
 } from 'lucide-react'
 import {
@@ -93,6 +95,7 @@ export default function AdminDashboard() {
   const [filter, setFilter] = useState('Pending review')
   const [search, setSearch] = useState('')
   const [activeSection, setActiveSection] = useState('overview')
+  const [sidebarOpen, setSidebarOpen] = useState(false)
   const [clientSearch, setClientSearch] = useState('')
   const [clientStatusFilter, setClientStatusFilter] = useState('Active')
   const [selectedClientUid, setSelectedClientUid] = useState('')
@@ -187,6 +190,8 @@ export default function AdminDashboard() {
     return unsubscribe
   }, [user, authorized])
 
+
+
   // Load immutable archive/restore audit history for the selected client.
   useEffect(() => {
     if (!user || !authorized || !selectedClientUid) {
@@ -260,7 +265,8 @@ export default function AdminDashboard() {
     })
   }, [requests, filter, search])
 
-  // Build a client directory from the existing live quote-request records.
+  // Combine every registered Firestore profile with legacy request-only UIDs.
+  // This is a Firestore inventory, not a live Firebase Authentication user list.
   const clients = useMemo(() => {
     const grouped = new Map()
 
@@ -288,22 +294,44 @@ export default function AdminDashboard() {
       }
     })
 
+    // Add profiles even when their owners have never submitted a request.
+    Object.entries(clientProfiles).forEach(([uid, profile]) => {
+      if (!grouped.has(uid)) {
+        grouped.set(uid, {
+          uid,
+          name: profile.displayName || '',
+          email: profile.email || '',
+          requests: [],
+        })
+      }
+    })
+
     return Array.from(grouped.values())
-      .map(client => ({
-        ...client,
-        profile: clientProfiles[client.uid] || null,
-        hasProfile: Boolean(clientProfiles[client.uid]),
-        accountStatus:
-          clientProfiles[client.uid]?.accountStatus || 'Active',
-        requests: client.requests.sort((a, b) => {
+      .map(client => {
+        const profile = clientProfiles[client.uid] || null
+        const sortedRequests = [...client.requests].sort((a, b) => {
           const aTime = a.createdAt?.toMillis?.() || 0
           const bTime = b.createdAt?.toMillis?.() || 0
           return bTime - aTime
-        }),
-      }))
+        })
+
+        return {
+          ...client,
+          profile,
+          hasProfile: Boolean(profile),
+          name: profile?.displayName || client.name,
+          email: profile?.email || client.email,
+          accountStatus: profile?.accountStatus || 'Active',
+          requests: sortedRequests,
+        }
+      })
       .sort((a, b) => {
-        const aTime = a.requests[0]?.createdAt?.toMillis?.() || 0
-        const bTime = b.requests[0]?.createdAt?.toMillis?.() || 0
+        const aTime =
+          a.requests[0]?.createdAt?.toMillis?.() ||
+          a.profile?.createdAt?.toMillis?.() || 0
+        const bTime =
+          b.requests[0]?.createdAt?.toMillis?.() ||
+          b.profile?.createdAt?.toMillis?.() || 0
         return bTime - aTime
       })
   }, [requests, clientProfiles])
@@ -608,6 +636,15 @@ export default function AdminDashboard() {
   return (
     <div className="admin-shell">
       <header className="admin-topbar">
+        <button
+          type="button"
+          className="admin-menu-toggle"
+          aria-label={sidebarOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={sidebarOpen}
+          onClick={() => setSidebarOpen(open => !open)}
+        >
+          {sidebarOpen ? <X size={21} /> : <Menu size={21} />}
+        </button>
         <a href="/" className="admin-brand">
           <span className="admin-brand-icon"><ShieldCheck size={21} /></span>
           <span>
@@ -631,12 +668,24 @@ export default function AdminDashboard() {
         </div>
       </header>
 
+      <div className="admin-workspace-layout">
+      <button
+        type="button"
+        className={`admin-sidebar-backdrop${sidebarOpen ? ' is-visible' : ''}`}
+        aria-label="Close navigation menu"
+        onClick={() => setSidebarOpen(false)}
+      />
+      <aside className={`admin-sidebar${sidebarOpen ? ' is-open' : ''}`}>
+        <div className="admin-sidebar-heading">
+          <span>WORKSPACE</span>
+          <span className="admin-sidebar-indicator" />
+        </div>
       <nav className="admin-nav" aria-label="Administrator sections">
         <button
           type="button"
           className={activeSection === 'overview' ? 'is-active' : ''}
           aria-current={activeSection === 'overview' ? 'page' : undefined}
-          onClick={() => setActiveSection('overview')}
+          onClick={() => { setActiveSection('overview'); setSidebarOpen(false) }}
         >
           <ShieldCheck size={17} /> Overview
         </button>
@@ -644,7 +693,7 @@ export default function AdminDashboard() {
           type="button"
           className={activeSection === 'quotations' ? 'is-active' : ''}
           aria-current={activeSection === 'quotations' ? 'page' : undefined}
-          onClick={() => setActiveSection('quotations')}
+          onClick={() => { setActiveSection('quotations'); setSidebarOpen(false) }}
         >
           <FileText size={17} /> Quotations
         </button>
@@ -652,11 +701,16 @@ export default function AdminDashboard() {
           type="button"
           className={activeSection === 'clients' ? 'is-active' : ''}
           aria-current={activeSection === 'clients' ? 'page' : undefined}
-          onClick={() => setActiveSection('clients')}
+          onClick={() => { setActiveSection('clients'); setSidebarOpen(false) }}
         >
           <Users size={17} /> Clients
         </button>
       </nav>
+      <div className="admin-sidebar-footer">
+        <ShieldCheck size={15} />
+        <span>Protected owner workspace</span>
+      </div>
+      </aside>
 
       <main className="admin-main">
         <div className="admin-heading">
@@ -1061,7 +1115,7 @@ export default function AdminDashboard() {
                 <div>
                 <span className="admin-eyebrow">CLIENT DIRECTORY</span>
                 <h2>{clients.length} {clients.length === 1 ? 'Client' : 'Clients'}</h2>
-                <p>Clients who have submitted at least one service request.</p>
+                <p>Registered client profiles and legacy request records.</p>
               </div>
 
               <label className="admin-client-search">
@@ -1106,7 +1160,7 @@ export default function AdminDashboard() {
               <div className="admin-clients-empty">
                 <Users size={28} />
                 <h3>No client records yet</h3>
-                <p>Client records will appear here after someone submits a service request.</p>
+                <p>Registered client profiles and legacy request records will appear here.</p>
               </div>
             ) : (
               <div className={`admin-clients-layout ${
@@ -1158,7 +1212,7 @@ export default function AdminDashboard() {
                           </span>
 
                           <span className="admin-client-row-date">
-                            {formatDate(latest?.createdAt)}
+                            {formatDate(latest?.createdAt || client.profile?.createdAt)}
                           </span>
                         </button>
                       )
@@ -1445,6 +1499,7 @@ export default function AdminDashboard() {
         )}
 
       </main>
+      </div>
     </div>
   )
 }
